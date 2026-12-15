@@ -752,6 +752,71 @@ func TestSchema(t *testing.T) {
 	})
 }
 
+func TestResolveJSONEntityShapes(t *testing.T) {
+	tests := []struct {
+		name       string
+		input      string
+		wantError  bool
+		wantInline bool
+	}{
+		{
+			name:  "shorthand common type reference",
+			input: `{"":{"commonTypes":{"UserShape":{"type":"Record","attributes":{"name":{"type":"String"}}}},"entityTypes":{"User":{"shape":{"type":"UserShape"}}},"actions":{}}}`,
+		},
+		{
+			name:  "EntityOrCommon common type reference",
+			input: `{"":{"commonTypes":{"UserShape":{"type":"Record","attributes":{"name":{"type":"String"}}}},"entityTypes":{"User":{"shape":{"type":"EntityOrCommon","name":"UserShape"}}},"actions":{}}}`,
+		},
+		{
+			name:       "inline record",
+			input:      `{"":{"entityTypes":{"User":{"shape":{"type":"Record","attributes":{"name":{"type":"String"}}}}},"actions":{}}}`,
+			wantInline: true,
+		},
+		{
+			name:      "primitive shape",
+			input:     `{"":{"entityTypes":{"User":{"shape":{"type":"String"}}},"actions":{}}}`,
+			wantError: true,
+		},
+		{
+			name:      "set shape",
+			input:     `{"":{"entityTypes":{"User":{"shape":{"type":"Set","element":{"type":"String"}}}},"actions":{}}}`,
+			wantError: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var s schema.Schema
+			testutil.OK(t, s.UnmarshalJSON([]byte(tt.input)))
+
+			r, err := s.Resolve()
+			if tt.wantError {
+				testutil.Error(t, err)
+				return
+			}
+			testutil.OK(t, err)
+			testutil.Equals(t, len(r.Entities["User"].Shape), 1)
+			testutil.Equals(t, r.Entities["User"].Shape["name"].Type, resolved.IsType(resolved.StringType{}))
+
+			out, err := s.MarshalJSON()
+			testutil.OK(t, err)
+			var s2 schema.Schema
+			testutil.OK(t, s2.UnmarshalJSON(out))
+			r2, err := s2.Resolve()
+			testutil.OK(t, err)
+			testutil.Equals(t, len(r2.Entities["User"].Shape), 1)
+			testutil.Equals(t, r2.Entities["User"].Shape["name"].Type, resolved.IsType(resolved.StringType{}))
+
+			if tt.wantInline {
+				testutil.Equals(t, len(s.AST().Entities["User"].Shape), 1)
+				testutil.Equals(t, s.AST().Entities["User"].ShapeType, ast.IsType(nil))
+			}
+		})
+	}
+}
+
 func stringEquals(t *testing.T, got, want string) {
 	t.Helper()
 	testutil.Equals(t, strings.TrimSpace(got), strings.TrimSpace(want))
