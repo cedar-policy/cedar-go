@@ -46,7 +46,25 @@ func TestRoundTripEntity(t *testing.T) {
 	user := (*ast.Schema)(&s2).Namespaces["NS"].Entities["User"]
 	testutil.Equals(t, user.ParentTypes, []ast.EntityTypeRef{"Group"})
 	testutil.Equals(t, user.Shape != nil, true)
+	testutil.Equals(t, user.ShapeType, ast.IsType(nil))
 	testutil.Equals(t, user.Tags != nil, true)
+}
+
+func TestRoundTripEntityShapeTypeReference(t *testing.T) {
+	input := `{"NS":{"entityTypes":{"User":{"shape":{"type":"Profile"}}},"actions":{},"commonTypes":{"Profile":{"type":"Record","attributes":{"name":{"type":"String"}}}}}}`
+
+	var s schemajson.Schema
+	testutil.OK(t, s.UnmarshalJSON([]byte(input)))
+	user := (*ast.Schema)(&s).Namespaces["NS"].Entities["User"]
+	testutil.Equals(t, user.Shape, ast.RecordType(nil))
+	testutil.Equals(t, user.ShapeType, ast.IsType(ast.TypeRef("Profile")))
+
+	b, err := s.MarshalJSON()
+	testutil.OK(t, err)
+
+	var s2 schemajson.Schema
+	testutil.OK(t, s2.UnmarshalJSON(b))
+	testutil.Equals(t, (*ast.Schema)(&s2).Namespaces["NS"].Entities["User"].ShapeType, ast.IsType(ast.TypeRef("Profile")))
 }
 
 func TestRoundTripEnum(t *testing.T) {
@@ -407,9 +425,6 @@ func TestUnmarshalErrors(t *testing.T) {
 		{"unknownTypeMember", `{"":{"entityTypes":{"A":{"tags":{"type":"String","x":1}}},"actions":{}}}`},
 		{"unknownAttributeMember", `{"":{"entityTypes":{"A":{"shape":{"type":"Record","attributes":{"f":{"type":"String","x":1}}}}},"actions":{}}}`},
 		{"unknownCommonTypeMember", `{"":{"entityTypes":{},"actions":{},"commonTypes":{"T":{"type":"String","required":false}}}}`},
-		{"shapeCommonTypeRef", `{"":{"commonTypes":{"R":{"type":"Record","attributes":{"a":{"type":"Long"}}}},"entityTypes":{"A":{"shape":{"type":"R"}}},"actions":{}}}`},
-		{"shapeEntityOrCommonRef", `{"":{"commonTypes":{"R":{"type":"Record","attributes":{}}},"entityTypes":{"A":{"shape":{"type":"EntityOrCommon","name":"R"}}},"actions":{}}}`},
-		{"shapeNonRecord", `{"":{"entityTypes":{"A":{"shape":{"type":"String"}}},"actions":{}}}`},
 		{"annotationsOnSetElement", `{"":{"entityTypes":{"A":{"tags":{"type":"Set","element":{"type":"String","annotations":{}}}}},"actions":{}}}`},
 	}
 	for _, tt := range tests {

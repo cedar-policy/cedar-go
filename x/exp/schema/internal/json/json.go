@@ -202,6 +202,12 @@ func marshalNamespace(name types.Path, ns ast.Namespace) (jsonNamespace, error) 
 				return jsonNamespace{}, err
 			}
 			jet.Shape = jt
+		} else if entity.ShapeType != nil {
+			jt, err := marshalIsType(entity.ShapeType)
+			if err != nil {
+				return jsonNamespace{}, err
+			}
+			jet.Shape = jt
 		}
 		if entity.Tags != nil {
 			jt, err := marshalIsType(entity.Tags)
@@ -378,17 +384,15 @@ func unmarshalNamespace(jns jsonNamespace) (ast.Namespace, error) {
 				entity.ParentTypes = append(entity.ParentTypes, ast.EntityTypeRef(ref))
 			}
 			if jet.Shape != nil {
-				if err := checkTypeMembers(jet.Shape); err != nil {
-					return ast.Namespace{}, fmt.Errorf("entity %q shape: %w", etName, err)
-				}
-				if jet.Shape.Type != "Record" {
-					return ast.Namespace{}, fmt.Errorf("entity %q shape: type %q is not supported, must be \"Record\"", etName, jet.Shape.Type)
-				}
-				rec, err := unmarshalRecordType(jet.Shape)
+				shape, err := unmarshalType(jet.Shape)
 				if err != nil {
 					return ast.Namespace{}, fmt.Errorf("entity %q shape: %w", etName, err)
 				}
-				entity.Shape = rec
+				if rec, ok := shape.(ast.RecordType); ok {
+					entity.Shape = rec
+				} else {
+					entity.ShapeType = shape
+				}
 			}
 			if jet.Tags != nil {
 				t, err := unmarshalType(jet.Tags)
