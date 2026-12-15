@@ -283,6 +283,16 @@ func (r *resolverState) resolveEntities(nsName types.Path, entities ast.Entities
 				return fmt.Errorf("entity %q shape: %w", qualName, err)
 			}
 			resolved.Shape = rec
+		} else if entity.ShapeType != nil {
+			shape, err := r.resolveType(nsName, entity.ShapeType)
+			if err != nil {
+				return fmt.Errorf("entity %q shape: %w", qualName, err)
+			}
+			rec, ok := shape.(RecordType)
+			if !ok {
+				return fmt.Errorf("entity %q shape must resolve to a record type", qualName)
+			}
+			resolved.Shape = rec
 		}
 		if entity.Tags != nil {
 			tags, err := r.resolveType(nsName, entity.Tags)

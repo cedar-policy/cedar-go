@@ -84,6 +84,41 @@ func TestResolveCommonType(t *testing.T) {
 	testutil.Equals(t, ok, true)
 }
 
+func TestResolveEntityShapeTypeReference(t *testing.T) {
+	s := &ast.Schema{
+		Namespaces: ast.Namespaces{
+			"NS": ast.Namespace{
+				Entities: ast.Entities{
+					"User": ast.Entity{ShapeType: ast.TypeRef("Profile")},
+				},
+				CommonTypes: ast.CommonTypes{
+					"Profile": ast.CommonType{Type: ast.RecordType{
+						"name": ast.Attribute{Type: ast.TypeRef("String")},
+					}},
+				},
+			},
+		},
+	}
+
+	result, err := resolved.Resolve(s)
+	testutil.OK(t, err)
+	user := result.Entities["NS::User"]
+	testutil.Equals(t, user.Shape["name"].Type, resolved.IsType(resolved.StringType{}))
+}
+
+func TestResolveEntityShapeTypeReferenceNonRecord(t *testing.T) {
+	s := &ast.Schema{
+		Entities: ast.Entities{
+			"User": ast.Entity{ShapeType: ast.TypeRef("NotARecord")},
+		},
+		CommonTypes: ast.CommonTypes{
+			"NotARecord": ast.CommonType{Type: ast.StringType{}},
+		},
+	}
+	_, err := resolved.Resolve(s)
+	testutil.Error(t, err)
+}
+
 func TestResolveCommonTypeCycle(t *testing.T) {
 	s := &ast.Schema{
 		CommonTypes: ast.CommonTypes{
