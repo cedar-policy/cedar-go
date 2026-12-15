@@ -57,6 +57,7 @@ type Entity struct {
 	Annotations Annotations
 	ParentTypes []EntityTypeRef
 	Shape       RecordType
+	ShapeType   IsType
 	Tags        IsType
 }
 
