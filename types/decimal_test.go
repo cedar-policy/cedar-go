@@ -3,6 +3,7 @@ package types_test
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/cedar-policy/cedar-go/internal"
@@ -165,6 +166,8 @@ func TestDecimal(t *testing.T) {
 			{9223372036854, 2, "922337203685400.0"},
 			{922337203685, 3, "922337203685000.0"},
 			{9, 14, "900000000000000.0"},
+			{-92233720368547, 1, "-922337203685470.0"},
+			{-9, 14, "-900000000000000.0"},
 			{-1234, -4, "-0.1234"},
 		}
 		for _, tt := range tests {
@@ -210,6 +213,7 @@ func TestDecimal(t *testing.T) {
 			{922337203685478, 0},
 			{92233720368548, 1},
 			{922337203685477581, 2},
+			{1844674408, 10}, // Wraps around to a value within the range of Decimal when multiplied.
 			{10, 14},
 			{1, 15},
 		}
@@ -234,6 +238,7 @@ func TestDecimal(t *testing.T) {
 			{-922337203685478, 0},
 			{-92233720368548, 1},
 			{-922337203685477581, 2},
+			{-1844674408, 10}, // Wraps around to a value within the range of Decimal when multiplied.
 			{-10, 14},
 			{-1, 15},
 		}
@@ -260,6 +265,8 @@ func TestDecimal(t *testing.T) {
 			{12345678901.2345, "12345678901.2345"},
 			{123456789012.3456, "123456789012.3456"},
 			{-0.1234, "-0.1234"},
+			// Scales to exactly math.MinInt64, the lowest valid value.
+			{-math.Ldexp(1, 63) / 10000, "-922337203685477.5808"},
 		}
 		for _, tt := range tests {
 			t.Run(tt.want, func(t *testing.T) {
@@ -276,6 +283,7 @@ func TestDecimal(t *testing.T) {
 		tests := []struct {
 			in float64
 		}{
+			{math.Ldexp(1, 63) / 10000}, // Scales to exactly 2^63
 			{922337203685477.6875},
 			{-922337203685477.6876},
 			{1000000000000000.0},
