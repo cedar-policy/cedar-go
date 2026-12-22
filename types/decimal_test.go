@@ -297,6 +297,14 @@ func TestDecimal(t *testing.T) {
 		}
 	})
 
+	t.Run("NewDecimalFromFloatNaN", func(t *testing.T) {
+		t.Parallel()
+		_, err := types.NewDecimalFromFloat(math.NaN())
+		testutil.ErrorIs(t, err, internal.ErrDecimal)
+		_, err = types.NewDecimalFromFloat(float32(math.NaN()))
+		testutil.ErrorIs(t, err, internal.ErrDecimal)
+	})
+
 	t.Run("Float", func(t *testing.T) {
 		t.Parallel()
 		in, err := types.NewDecimalFromFloat(42.42)

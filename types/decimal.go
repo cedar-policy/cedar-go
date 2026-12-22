@@ -77,6 +77,10 @@ func NewDecimalFromInt[T constraints.Signed](i T) (Decimal, error) {
 // significant digits for float64s can be lossy in terms of precision. To create a precise
 // Decimal above those sizes, use the NewDecimal constructor.
 func NewDecimalFromFloat[T constraints.Float](f T) (Decimal, error) {
+	if math.IsNaN(float64(f)) {
+		return Decimal{}, fmt.Errorf("%w: value is NaN", errDecimal)
+	}
+
 	f = f * decimalPrecision
 	if f >= math.MaxInt64 {
 		return Decimal{}, fmt.Errorf("%w: value %v would overflow", errDecimal, f)
