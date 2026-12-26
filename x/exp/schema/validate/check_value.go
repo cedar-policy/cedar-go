@@ -38,6 +38,11 @@ func (v *Validator) checkValue(val types.Value, expected resolved.IsType) error 
 		if uid.Type != types.EntityType(expected) {
 			return fmt.Errorf("expected entity type %q, got %q", expected, uid.Type)
 		}
+		if isActionEntity(uid.Type) {
+			if _, ok := v.schema.Actions[uid]; !ok {
+				return fmt.Errorf("found action entity `%s`, but it was not declared as an action in the schema", uid)
+			}
+		}
 		if enum, ok := v.schema.Enums[uid.Type]; ok {
 			return enum.Validate(uid)
 		}
