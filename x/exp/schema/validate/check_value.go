@@ -16,62 +16,67 @@ func (e *entityDeserError) Error() string { return e.msg }
 func newDeserError(msg string) error { return &entityDeserError{msg: msg} }
 
 // checkValue validates that a runtime value matches the expected schema type.
-func checkValue(v types.Value, expected resolved.IsType) error {
+func (v *Validator) checkValue(val types.Value, expected resolved.IsType) error {
 	switch expected := expected.(type) {
 	case resolved.StringType:
-		if _, ok := v.(types.String); !ok {
-			return fmt.Errorf("expected String, got %T", v)
+		if _, ok := val.(types.String); !ok {
+			return fmt.Errorf("expected String, got %T", val)
 		}
 	case resolved.LongType:
-		if _, ok := v.(types.Long); !ok {
-			return fmt.Errorf("expected Long, got %T", v)
+		if _, ok := val.(types.Long); !ok {
+			return fmt.Errorf("expected Long, got %T", val)
 		}
 	case resolved.BoolType:
-		if _, ok := v.(types.Boolean); !ok {
-			return fmt.Errorf("expected Boolean, got %T", v)
+		if _, ok := val.(types.Boolean); !ok {
+			return fmt.Errorf("expected Boolean, got %T", val)
 		}
 	case resolved.EntityType:
-		uid, ok := v.(types.EntityUID)
+		uid, ok := val.(types.EntityUID)
 		if !ok {
-			return newDeserError(fmt.Sprintf("expected EntityUID, got %T", v))
+			return newDeserError(fmt.Sprintf("expected EntityUID, got %T", val))
 		}
 		if uid.Type != types.EntityType(expected) {
 			return fmt.Errorf("expected entity type %q, got %q", expected, uid.Type)
 		}
+		if isActionEntity(uid.Type) {
+			if _, ok := v.schema.Actions[uid]; !ok {
+				return fmt.Errorf("found action entity `%s`, but it was not declared as an action in the schema", uid)
+			}
+		}
 	case resolved.SetType:
-		set, ok := v.(types.Set)
+		set, ok := val.(types.Set)
 		if !ok {
-			return newDeserError(fmt.Sprintf("expected Set, got %T", v))
+			return newDeserError(fmt.Sprintf("expected Set, got %T", val))
 		}
 		for elem := range set.All() {
-			if err := checkValue(elem, expected.Element); err != nil {
+			if err := v.checkValue(elem, expected.Element); err != nil {
 				return fmt.Errorf("set element: %w", err)
 			}
 		}
 	case resolved.RecordType:
-		rec, ok := v.(types.Record)
+		rec, ok := val.(types.Record)
 		if !ok {
-			return newDeserError(fmt.Sprintf("expected Record, got %T", v))
+			return newDeserError(fmt.Sprintf("expected Record, got %T", val))
 		}
-		return checkRecord(rec, expected)
+		return v.checkRecord(rec, expected)
 	case resolved.ExtensionType:
-		return checkExtensionValue(v, expected)
+		return checkExtensionValue(val, expected)
 	}
 	return nil
 }
 
 // checkRecord validates a record against a record schema type.
-func checkRecord(rec types.Record, expected resolved.RecordType) error {
+func (v *Validator) checkRecord(rec types.Record, expected resolved.RecordType) error {
 	// Check all required attributes are present
 	for name, attr := range expected {
-		v, ok := rec.Get(name)
+		val, ok := rec.Get(name)
 		if !ok {
 			if !attr.Optional {
 				return fmt.Errorf("missing required attribute %q", name)
 			}
 			continue
 		}
-		if err := checkValue(v, attr.Type); err != nil {
+		if err := v.checkValue(val, attr.Type); err != nil {
 			return fmt.Errorf("attribute %q: %w", name, err)
 		}
 	}

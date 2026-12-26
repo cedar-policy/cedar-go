@@ -103,7 +103,7 @@ func (v *Validator) validateEntity(entity types.Entity, schemaEntity resolved.En
 	}
 
 	// Validate attributes
-	if err := checkRecord(entity.Attributes, schemaEntity.Shape); err != nil {
+	if err := v.checkRecord(entity.Attributes, schemaEntity.Shape); err != nil {
 		return err
 	}
 
@@ -114,7 +114,7 @@ func (v *Validator) validateEntity(entity types.Entity, schemaEntity resolved.En
 		}
 	} else {
 		for tagVal := range entity.Tags.Values() {
-			if err := checkValue(tagVal, schemaEntity.Tags); err != nil {
+			if err := v.checkValue(tagVal, schemaEntity.Tags); err != nil {
 				return err
 			}
 		}

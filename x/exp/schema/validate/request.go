@@ -33,7 +33,7 @@ func (v *Validator) Request(req types.Request) error {
 	}
 
 	// Validate context
-	if err := checkRecord(req.Context, action.AppliesTo.Context); err != nil {
+	if err := v.checkRecord(req.Context, action.AppliesTo.Context); err != nil {
 		return fmt.Errorf("context `%s` is not valid for `%s`", formatContextRecord(req.Context), req.Action)
 	}
 
