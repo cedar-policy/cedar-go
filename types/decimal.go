@@ -107,6 +107,11 @@ func ParseDecimal(s string) (Decimal, error) {
 		return Decimal{}, fmt.Errorf("%w: missing decimal point", errDecimal)
 	}
 
+	// strconv.ParseInt allows a leading '+', but Cedar's decimal grammar doesn't.
+	if s[0] == '+' {
+		return Decimal{}, fmt.Errorf("%w: unexpected character '+'", errDecimal)
+	}
+
 	intPart, err := strconv.ParseInt(s[0:decimalIndex], 10, 64)
 	if err != nil {
 		if errors.Is(err, strconv.ErrRange) {

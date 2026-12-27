@@ -87,6 +87,8 @@ func TestDecimal(t *testing.T) {
 			{"-", "error parsing decimal value: missing decimal point"},
 			{"a", "error parsing decimal value: missing decimal point"},
 			{"0", "error parsing decimal value: missing decimal point"},
+			{"+1.0", "error parsing decimal value: unexpected character '+'"},
+			{"+0.5", "error parsing decimal value: unexpected character '+'"},
 			{"-a.", `error parsing decimal value: strconv.ParseInt: parsing "-a": invalid syntax`},
 			{"'.", `error parsing decimal value: strconv.ParseInt: parsing "'": invalid syntax`},
 			{"-\\.", `error parsing decimal value: strconv.ParseInt: parsing "-\\": invalid syntax`},
