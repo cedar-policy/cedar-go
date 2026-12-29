@@ -209,7 +209,8 @@ func TestStringTokenValues(t *testing.T) {
 		{`"hello"`, true, "hello", ""},
 		{`"a\n\r\t\\\0b"`, true, "a\n\r\t\\\x00b", ""},
 		{"\"a\nb\"", true, "a\nb", ""},
-		{"\"a\r\nb\"", true, "a\r\nb", ""},
+		{"\"a\rb\"", false, "", "bare carriage return"},
+		{"\"a\r\nb\"", false, "", "bare carriage return"},
 		{`"a\"b"`, true, "a\"b", ""},
 		{`"a\'b"`, true, "a'b", ""},
 

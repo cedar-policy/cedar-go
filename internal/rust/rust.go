@@ -102,6 +102,11 @@ func Unquote(b []byte, star bool) (string, []byte, error) {
 			i--
 			return sb.String(), b[i:], nil
 		}
+		// As in Rust, a raw carriage return must be escaped, even as part of a
+		// CRLF line ending.
+		if ch == '\r' {
+			return "", nil, fmt.Errorf("bare carriage return")
+		}
 		if ch != '\\' {
 			sb.WriteRune(ch)
 			continue

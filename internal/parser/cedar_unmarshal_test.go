@@ -585,6 +585,37 @@ when { context.text like "line one\n*two" };`,
 	}
 }
 
+func TestParseRawCarriageReturnErrors(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		format string
+	}{
+		{"annotation", `@doc("a%sb") permit ( principal, action, resource );`},
+		{"entity ID", `permit ( principal == User::"a%sb", action, resource );`},
+		{"string", `permit ( principal, action, resource ) when { context.x == "a%sb" };`},
+		{"like pattern", `permit ( principal, action, resource ) when { context.x like "a%sb" };`},
+		{"has", `permit ( principal, action, resource ) when { context has "a%sb" };`},
+		{"index", `permit ( principal, action, resource ) when { context["a%sb"] };`},
+		{"record key", `permit ( principal, action, resource ) when { {"a%sb": 1} == context };`},
+		{"extension argument", `permit ( principal, action, resource ) when { ip("a%sb").isIpv4() };`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			for _, raw := range []string{"\r", "\r\n"} {
+				var policy parser.Policy
+				err := policy.UnmarshalCedar(fmt.Appendf(nil, tt.format, raw))
+				testutil.Error(t, err)
+				testutil.FatalIf(t, !strings.Contains(err.Error(), "bare carriage return"), "unexpected error: %v", err)
+			}
+
+			var policy parser.Policy
+			testutil.OK(t, policy.UnmarshalCedar(fmt.Appendf(nil, tt.format, `\r\n`)))
+		})
+	}
+}
+
 func TestParseValuelessAnnotation(t *testing.T) {
 	t.Parallel()
 

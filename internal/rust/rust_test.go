@@ -67,6 +67,11 @@ func TestRustUnquote(t *testing.T) {
 			{`a\n\r\t\\\0b`, true, "a\n\r\t\\\x00b", ""},
 			{`a\"b`, true, "a\"b", ""},
 			{`a\'b`, true, "a'b", ""},
+			{"a\nb", true, "a\nb", ""},
+			{"a\rb", false, "", "bare carriage return"},
+			{"a\r\nb", false, "", "bare carriage return"},
+			{"a\\\rb", false, "", "bad char escape"},
+			{"a\\\nb", false, "", "bad char escape"},
 
 			{`a\x00b`, true, "a\x00b", ""},
 			{`a\x7fb`, true, "a\x7fb", ""},
@@ -145,6 +150,9 @@ func TestRustUnquote(t *testing.T) {
 			{`a\n\r\t\\\0b`, true, "a\n\r\t\\\x00b", "", ""},
 			{`a\"b`, true, "a\"b", "", ""},
 			{`a\'b`, true, "a'b", "", ""},
+			{"a\nb", true, "a\nb", "", ""},
+			{"a\rb", false, "", "", "bare carriage return"},
+			{"a\r\nb", false, "", "", "bare carriage return"},
 
 			{`a\x00b`, true, "a\x00b", "", ""},
 			{`a\x7fb`, true, "a\x7fb", "", ""},
