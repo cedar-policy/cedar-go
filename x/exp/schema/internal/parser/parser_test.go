@@ -470,6 +470,57 @@ func TestParseErrorPosition(t *testing.T) {
 	testutil.Equals(t, true, len(errStr) > 0)
 }
 
+func TestParseErrorPositionAfterMultilineString(t *testing.T) {
+	src := `@doc("line one
+line two")
+entity User {
+	name String
+};`
+	_, err := parser.ParseSchema("test.cedarschema", []byte(src))
+	testutil.Error(t, err)
+	testutil.Equals(t, err.Error(), `test.cedarschema:4:7: expected ':', got identifier "String"`)
+}
+
+func TestParseMultilineStrings(t *testing.T) {
+	src := `@doc("line one
+line two")
+entity User {
+	"first
+last": String
+};
+
+entity Status enum ["not
+started"];
+
+action "view
+photo";
+
+action edit in ["view
+photo"];
+`
+	schema, err := parser.ParseSchema("", []byte(src))
+	testutil.OK(t, err)
+	testutil.Equals(t, schema, &ast.Schema{
+		Entities: ast.Entities{
+			"User": ast.Entity{
+				Annotations: ast.Annotations{"doc": "line one\nline two"},
+				Shape:       ast.RecordType{"first\nlast": ast.Attribute{Type: ast.TypeRef("String")}},
+			},
+		},
+		Enums: ast.Enums{
+			"Status": ast.Enum{Values: []types.String{"not\nstarted"}},
+		},
+		Actions: ast.Actions{
+			"view\nphoto": ast.Action{},
+			"edit":        ast.Action{Parents: []ast.ParentRef{ast.ParentRefFromID("view\nphoto")}},
+		},
+	})
+
+	schema2, err := parser.ParseSchema("", parser.MarshalSchema(schema))
+	testutil.OK(t, err)
+	testutil.Equals(t, schema2, schema)
+}
+
 func TestMarshalRoundTrip(t *testing.T) {
 	src := `namespace PhotoApp {
 	entity User in [Group] {

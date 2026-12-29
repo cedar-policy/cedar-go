@@ -31,6 +31,18 @@ func TestLexerStringEscapes(t *testing.T) {
 	testutil.Equals(t, tok.Text, "hello\nworld")
 }
 
+func TestLexerMultilineString(t *testing.T) {
+	src := "\"one\n two\r\n\" foo"
+	l := newLexer("", []byte(src))
+	tok, err := l.next()
+	testutil.OK(t, err)
+	testutil.Equals(t, tok, token{Type: tokenString, Pos: position{Line: 1, Column: 1, Offset: 0}, Text: "one\n two\r\n"})
+
+	tok, err = l.next()
+	testutil.OK(t, err)
+	testutil.Equals(t, tok, token{Type: tokenIdent, Pos: position{Line: 3, Column: 3, Offset: 13}, Text: "foo"})
+}
+
 func TestLexerUnterminatedString(t *testing.T) {
 	src := `"hello`
 	l := newLexer("", []byte(src))
@@ -39,10 +51,13 @@ func TestLexerUnterminatedString(t *testing.T) {
 }
 
 func TestLexerUnterminatedStringNewline(t *testing.T) {
-	src := "\"hello\nworld\""
+	src := "foo \"hello\nworld"
 	l := newLexer("", []byte(src))
 	_, err := l.next()
+	testutil.OK(t, err)
+	_, err = l.next()
 	testutil.Error(t, err)
+	testutil.Equals(t, err.Error(), "<input>:1:5: unterminated string literal")
 }
 
 func TestLexerUnterminatedStringBackslash(t *testing.T) {
