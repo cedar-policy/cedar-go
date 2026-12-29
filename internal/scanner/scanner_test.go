@@ -108,6 +108,20 @@ true false if then else in like has is`
 	testutil.Equals(t, got, want)
 }
 
+func TestTokenizeMultilineString(t *testing.T) {
+	t.Parallel()
+	got, err := Tokenize([]byte("a \"one\n two\n\" b\n\"\n\"\nc"))
+	testutil.OK(t, err)
+	testutil.Equals(t, got, []Token{
+		{Type: TokenIdent, Text: "a", Pos: Position{Offset: 0, Line: 1, Column: 1}},
+		{Type: TokenString, Text: "\"one\n two\n\"", Pos: Position{Offset: 2, Line: 1, Column: 3}},
+		{Type: TokenIdent, Text: "b", Pos: Position{Offset: 14, Line: 3, Column: 3}},
+		{Type: TokenString, Text: "\"\n\"", Pos: Position{Offset: 16, Line: 4, Column: 1}},
+		{Type: TokenIdent, Text: "c", Pos: Position{Offset: 20, Line: 6, Column: 1}},
+		{Type: TokenEOF, Pos: Position{Offset: 21, Line: 6, Column: 2}},
+	})
+}
+
 func TestTokenizeErrors(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -120,7 +134,8 @@ func TestTokenizeErrors(t *testing.T) {
         stuff
         `, "comment not terminated", Position{Line: 1, Column: 6}},
 		{`okay "
-        " foo bar`, "literal not terminated", Position{Line: 1, Column: 6}},
+        foo bar`, "literal not terminated", Position{Line: 1, Column: 6}},
+		{"\"okay\" \"a\\\nb\"", "invalid char escape", Position{Line: 1, Column: 8}},
 		{`"okay" "\a"`, "invalid char escape", Position{Line: 1, Column: 8}},
 		{`"okay" "\b"`, "invalid char escape", Position{Line: 1, Column: 8}},
 		{`"okay" "\f"`, "invalid char escape", Position{Line: 1, Column: 8}},
@@ -193,6 +208,8 @@ func TestStringTokenValues(t *testing.T) {
 		{`""`, true, "", ""},
 		{`"hello"`, true, "hello", ""},
 		{`"a\n\r\t\\\0b"`, true, "a\n\r\t\\\x00b", ""},
+		{"\"a\nb\"", true, "a\nb", ""},
+		{"\"a\r\nb\"", true, "a\r\nb", ""},
 		{`"a\"b"`, true, "a\"b", ""},
 		{`"a\'b"`, true, "a'b", ""},
 

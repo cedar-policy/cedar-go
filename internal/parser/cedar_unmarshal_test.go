@@ -528,6 +528,63 @@ func TestParseNegateMarshalsParenthesized(t *testing.T) {
 	}
 }
 
+func TestParseMultilineStrings(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		Name           string
+		Text           string
+		ExpectedPolicy *ast.Policy
+		Marshaled      string
+	}{
+		{
+			"annotation",
+			`@doc("line one
+line two")
+permit ( principal, action, resource );`,
+			ast.Annotation("doc", "line one\nline two").Permit(),
+			`@doc("line one\nline two")
+permit ( principal, action, resource );`,
+		},
+		{
+			"condition",
+			`permit ( principal, action, resource )
+when { context.text == "line one
+line two" };`,
+			ast.Permit().When(ast.Context().Access("text").Equal(ast.String("line one\nline two"))),
+			`permit ( principal, action, resource )
+when { context.text == "line one\nline two" };`,
+		},
+		{
+			"like pattern",
+			`permit ( principal, action, resource )
+when { context.text like "line one
+*two" };`,
+			ast.Permit().When(ast.Context().Access("text").Like(types.NewPattern("line one\n", types.Wildcard{}, "two"))),
+			`permit ( principal, action, resource )
+when { context.text like "line one\n*two" };`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.Name, func(t *testing.T) {
+			t.Parallel()
+
+			var policy parser.Policy
+			testutil.OK(t, policy.UnmarshalCedar([]byte(tt.Text)))
+			policy.Position = ast.Position{}
+			testutil.Equals(t, &policy, (*parser.Policy)(tt.ExpectedPolicy))
+
+			var buf bytes.Buffer
+			policy.MarshalCedar(&buf)
+			testutil.Equals(t, buf.String(), tt.Marshaled)
+
+			var reparsed parser.Policy
+			testutil.OK(t, reparsed.UnmarshalCedar(buf.Bytes()))
+			reparsed.Position = ast.Position{}
+			testutil.Equals(t, reparsed, policy)
+		})
+	}
+}
+
 func TestParseValuelessAnnotation(t *testing.T) {
 	t.Parallel()
 

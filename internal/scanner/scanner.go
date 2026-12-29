@@ -330,7 +330,7 @@ func (s *scanner) scanEscape() rune {
 func (s *scanner) scanString() (n int) {
 	ch := s.next() // read character after quote
 	for ch != '"' {
-		if ch == '\n' || ch < 0 {
+		if ch < 0 {
 			s.error("literal not terminated")
 			return
 		}
