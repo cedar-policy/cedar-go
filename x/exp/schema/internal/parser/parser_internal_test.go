@@ -38,11 +38,51 @@ func TestLexerUnterminatedString(t *testing.T) {
 	testutil.Error(t, err)
 }
 
-func TestLexerUnterminatedStringNewline(t *testing.T) {
-	src := "\"hello\nworld\""
+func TestLexerMultilineString(t *testing.T) {
+	src := "\"hello\nworld\" foo"
+	l := newLexer("", []byte(src))
+	tok, err := l.next()
+	testutil.OK(t, err)
+	testutil.Equals(t, tok, token{
+		Type: tokenString,
+		Pos:  position{Line: 1, Column: 1},
+		Text: "hello\nworld",
+	})
+
+	tok, err = l.next()
+	testutil.OK(t, err)
+	testutil.Equals(t, tok, token{
+		Type: tokenIdent,
+		Pos:  position{Line: 2, Column: 8, Offset: 14},
+		Text: "foo",
+	})
+}
+
+func TestLexerUnterminatedMultilineString(t *testing.T) {
+	src := "\"hello\nworld"
 	l := newLexer("", []byte(src))
 	_, err := l.next()
 	testutil.Error(t, err)
+	testutil.Equals(t, err.Error(), "<input>:1:1: unterminated string literal")
+}
+
+func TestLexerBadRawLineEndings(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+	}{
+		{"CR", "\"hello\rworld\""},
+		{"CRLF", "\"hello\r\nworld\""},
+		{"backslash LF", "\"hello\\\nworld\""},
+		{"backslash CRLF", "\"hello\\\r\nworld\""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := newLexer("", []byte(tt.src))
+			_, err := l.next()
+			testutil.Error(t, err)
+		})
+	}
 }
 
 func TestLexerUnterminatedStringBackslash(t *testing.T) {

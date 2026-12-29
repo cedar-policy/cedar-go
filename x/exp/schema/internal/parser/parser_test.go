@@ -364,6 +364,39 @@ func TestParseUnicodeString(t *testing.T) {
 	testutil.Equals(t, schema.Enums["User"].Values, []types.String{"\U0001F600"})
 }
 
+func TestParseMultilineStrings(t *testing.T) {
+	src := `@doc("line one
+line two")
+entity User {
+  "first
+second": Long,
+};
+entity Color enum ["red
+green"];
+action "view
+all";`
+	schema, err := parser.ParseSchema("", []byte(src))
+	testutil.OK(t, err)
+	testutil.Equals(t, schema, &ast.Schema{
+		Entities: ast.Entities{
+			"User": ast.Entity{
+				Annotations: ast.Annotations{"doc": "line one\nline two"},
+				Shape:       ast.RecordType{"first\nsecond": ast.Attribute{Type: ast.TypeRef("Long")}},
+			},
+		},
+		Enums: ast.Enums{
+			"Color": ast.Enum{Values: []types.String{"red\ngreen"}},
+		},
+		Actions: ast.Actions{
+			"view\nall": ast.Action{},
+		},
+	})
+
+	reparsed, err := parser.ParseSchema("", parser.MarshalSchema(schema))
+	testutil.OK(t, err)
+	testutil.Equals(t, reparsed, schema)
+}
+
 func TestParseUnicodeStringUnderscores(t *testing.T) {
 	src := `entity User enum ["\u{1_F_6_0_0}", "\u{4_1}"];`
 	schema, err := parser.ParseSchema("", []byte(src))
