@@ -175,9 +175,6 @@ func (l *lexer) scanString() (string, error) {
 			}
 			return unescaped, nil
 		}
-		if r == '\n' {
-			return "", l.errorf(pos, "unterminated string literal")
-		}
 		if r == '\\' {
 			l.advance()
 			if l.pos >= len(l.src) {
