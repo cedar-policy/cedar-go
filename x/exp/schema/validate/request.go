@@ -40,6 +40,11 @@ func (v *Validator) Request(req types.Request) error {
 		if errors.As(err, &iee) {
 			return iee
 		}
+		// Rust reports these as if they were the request's own action.
+		var uae *undeclaredActionError
+		if errors.As(err, &uae) {
+			return fmt.Errorf("request's action `%s` is not declared in the schema", uae.uid)
+		}
 		return fmt.Errorf("context `%s` is not valid for `%s`", formatContextRecord(req.Context), req.Action)
 	}
 

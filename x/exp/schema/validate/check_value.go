@@ -15,6 +15,14 @@ func (e *entityDeserError) Error() string { return e.msg }
 
 func newDeserError(msg string) error { return &entityDeserError{msg: msg} }
 
+// undeclaredActionError reports an action entity UID in a value that isn't
+// declared in the schema.
+type undeclaredActionError struct{ uid types.EntityUID }
+
+func (e *undeclaredActionError) Error() string {
+	return fmt.Sprintf("found action entity `%s`, but it was not declared as an action in the schema", e.uid)
+}
+
 // checkValue validates that a runtime value matches the expected schema type.
 func (v *Validator) checkValue(val types.Value, expected resolved.IsType) error {
 	switch expected := expected.(type) {
@@ -40,7 +48,7 @@ func (v *Validator) checkValue(val types.Value, expected resolved.IsType) error 
 		}
 		if isActionEntity(uid.Type) {
 			if _, ok := v.schema.Actions[uid]; !ok {
-				return fmt.Errorf("found action entity `%s`, but it was not declared as an action in the schema", uid)
+				return &undeclaredActionError{uid: uid}
 			}
 		}
 		if enum, ok := v.schema.Enums[uid.Type]; ok {
