@@ -40,5 +40,21 @@
         "attrs": {},
         "parents": [],
         "tags": { "level": { "__entity": { "type": "Status", "id": "bogus" } } }
+    },
+    {
+        "uid": { "type": "Plan", "id": "attribute" },
+        "attrs": { "level": 1 },
+        "parents": []
+    },
+    {
+        "uid": { "type": "Plan", "id": "parent" },
+        "attrs": {},
+        "parents": [{ "type": "Document", "id": "doc1" }]
+    },
+    {
+        "uid": { "type": "Plan", "id": "tag" },
+        "attrs": {},
+        "parents": [],
+        "tags": { "level": 1 }
     }
 ]

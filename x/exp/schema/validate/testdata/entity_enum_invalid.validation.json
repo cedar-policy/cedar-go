@@ -64,6 +64,21 @@
   "entityValidation": {
     "perEntity": {
       "Document::doc1": {},
+      "Plan::attribute": {
+        "errors": [
+          "error during entity deserialization: attribute `level` on `Plan::\"attribute\"` should not exist according to the schema"
+        ]
+      },
+      "Plan::parent": {
+        "errors": [
+          "entity does not conform to the schema: `Plan::\"parent\"` is not allowed to have an ancestor of type `Document` according to the schema"
+        ]
+      },
+      "Plan::tag": {
+        "errors": [
+          "error during entity deserialization: found a tag `level` on `Plan::\"tag\"`, but no tags should exist on `Plan::\"tag\"` according to the schema"
+        ]
+      },
       "Status::active": {},
       "Status::bogus": {
         "errors": [
