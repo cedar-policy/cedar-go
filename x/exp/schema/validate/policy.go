@@ -48,19 +48,7 @@ func (v *Validator) Policy(policyID string, policy *ast.Policy) error {
 		errs = append(errs, flattenErrors(err)...)
 	}
 
-	// Like Rust, check enum entity IDs in the scope separately so that an
-	// undeclared ID does not change the entity types the scope constrains to.
-	for _, scope := range []ast.IsScopeNode{policy.Principal, policy.Resource} {
-		uid, ok := scopeEntity(scope)
-		if !ok {
-			continue
-		}
-		if enum, ok := v.schema.Enums[uid.Type]; ok {
-			if err := enum.Validate(uid); err != nil {
-				errs = append(errs, err)
-			}
-		}
-	}
+	errs = append(errs, v.validateEnumEntities(policy)...)
 
 	// Check action application
 	actionAppErr := v.validateActionApplication(principalTypes, resourceTypes, actionUIDs)
@@ -478,17 +466,43 @@ func (v *Validator) typecheckConditions(envs []requestEnv, conditions []ast.Cond
 	return errors.Join(allErrs...)
 }
 
-// scopeEntity returns the entity UID named by a principal or resource scope,
-// if the scope names one.
-func scopeEntity(scope ast.IsScopeNode) (uid types.EntityUID, ok bool) {
-	switch sc := scope.(type) {
-	case ast.ScopeTypeAll, ast.ScopeTypeInSet, ast.ScopeTypeIs:
-	case ast.ScopeTypeEq:
-		uid, ok = sc.Entity, true
-	case ast.ScopeTypeIn:
-		uid, ok = sc.Entity, true
-	case ast.ScopeTypeIsIn:
-		uid, ok = sc.Entity, true
+// validateEnumEntities checks the ID of every enum entity literal in the policy,
+// returning an error for each occurrence of an undeclared one. Like Rust, this
+// is separate from scope validation and typechecking, so that an undeclared ID
+// affects neither the entity types a scope constrains to nor the types of
+// expressions, and is reported even if the conditions aren't typechecked.
+func (v *Validator) validateEnumEntities(policy *ast.Policy) []error {
+	var errs []error
+	check := func(uid types.EntityUID) {
+		if enum, ok := v.schema.Enums[uid.Type]; ok {
+			if err := enum.Validate(uid); err != nil {
+				errs = append(errs, err)
+			}
+		}
 	}
-	return uid, ok
+
+	for _, scope := range []ast.IsScopeNode{policy.Principal, policy.Resource} {
+		switch sc := scope.(type) {
+		case ast.ScopeTypeEq:
+			check(sc.Entity)
+		case ast.ScopeTypeIn:
+			check(sc.Entity)
+		case ast.ScopeTypeIsIn:
+			check(sc.Entity)
+		case ast.ScopeTypeAll, ast.ScopeTypeInSet, ast.ScopeTypeIs:
+			continue
+		}
+	}
+
+	for _, cond := range policy.Conditions {
+		ast.Inspect(ast.NewNode(cond.Body), func(n ast.IsNode) bool {
+			if val, ok := n.(ast.NodeValue); ok {
+				if uid, ok := val.Value.(types.EntityUID); ok {
+					check(uid)
+				}
+			}
+			return true
+		})
+	}
+	return errs
 }
