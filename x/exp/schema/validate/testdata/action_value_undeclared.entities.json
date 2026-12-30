@@ -1,0 +1,41 @@
+[
+    {
+        "uid": { "type": "Staff", "id": "valid" },
+        "attrs": { "primary": { "__entity": { "type": "Action", "id": "read" } }, "grants": [{ "__entity": { "type": "Action", "id": "read" } }] },
+        "parents": [],
+        "tags": { "allowed": { "__entity": { "type": "Action", "id": "read" } } }
+    },
+    {
+        "uid": { "type": "Staff", "id": "attribute" },
+        "attrs": { "primary": { "__entity": { "type": "Action", "id": "delete" } }, "grants": [{ "__entity": { "type": "Action", "id": "read" } }] },
+        "parents": [],
+        "tags": { "allowed": { "__entity": { "type": "Action", "id": "read" } } }
+    },
+    {
+        "uid": { "type": "Staff", "id": "set" },
+        "attrs": { "primary": { "__entity": { "type": "Action", "id": "read" } }, "grants": [{ "__entity": { "type": "Action", "id": "delete" } }] },
+        "parents": [],
+        "tags": { "allowed": { "__entity": { "type": "Action", "id": "read" } } }
+    },
+    {
+        "uid": { "type": "Staff", "id": "tag" },
+        "attrs": { "primary": { "__entity": { "type": "Action", "id": "read" } }, "grants": [{ "__entity": { "type": "Action", "id": "read" } }] },
+        "parents": [],
+        "tags": { "allowed": { "__entity": { "type": "Action", "id": "delete" } } }
+    },
+    {
+        "uid": { "type": "Doc", "id": "d1" },
+        "attrs": {},
+        "parents": []
+    },
+    {
+        "uid": { "type": "NS::Member", "id": "valid" },
+        "attrs": { "op": { "__entity": { "type": "NS::Action", "id": "view" } } },
+        "parents": []
+    },
+    {
+        "uid": { "type": "NS::Member", "id": "attribute" },
+        "attrs": { "op": { "__entity": { "type": "NS::Action", "id": "drop" } } },
+        "parents": []
+    }
+]
