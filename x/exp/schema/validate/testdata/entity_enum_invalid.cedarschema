@@ -1,4 +1,5 @@
 entity Status enum ["active", "inactive"];
+entity Plan enum ["attribute", "parent", "tag"];
 entity User in [Status] {
     status: Status,
 };

@@ -23,11 +23,14 @@ func (v *Validator) Entity(entity types.Entity) error {
 		return v.validateEntity(entity, schemaEntity)
 	}
 
-	// Enum entities are accepted if the ID is one of the declared values.
-	// Unlike Rust, attributes, parents and tags on an enum entity are not
-	// rejected here.
+	// Enum entities must have one of the declared IDs. They can't have
+	// attributes, parents or tags, so they're otherwise validated against an
+	// empty entity type.
 	if enum, ok := v.schema.Enums[et]; ok {
-		return enum.Validate(entity.UID)
+		if err := enum.Validate(entity.UID); err != nil {
+			return err
+		}
+		return v.validateEntity(entity, resolved.Entity{})
 	}
 
 	return newDeserError(fmt.Sprintf("entity type %q not found in schema", et))
