@@ -139,7 +139,7 @@ when { !true };`,
 		{
 			"multiple not operators",
 			`permit ( principal, action, resource )
-when { !!true };`,
+when { !(!true) };`,
 			ast.Permit().When(ast.Not(ast.Not(ast.Boolean(true)))),
 		},
 		{
@@ -157,7 +157,7 @@ when { -context };`,
 		{
 			"multiple negate operators",
 			`permit ( principal, action, resource )
-when { !-(-1) };`,
+when { !(-(-1)) };`,
 			ast.Permit().When(ast.Not(ast.Negate(ast.Long(-1)))),
 		},
 		{
@@ -524,6 +524,48 @@ func TestParseNegateMarshalsParenthesized(t *testing.T) {
 			var buf bytes.Buffer
 			policy.MarshalCedar(&buf)
 			testutil.Equals(t, buf.String(), "permit ( principal, action, resource )\n"+tt.Marshaled)
+		})
+	}
+}
+
+func TestMarshalOperandsRoundTrip(t *testing.T) {
+	t.Parallel()
+	x, one, minusOne := ast.Context(), ast.Long(1), ast.Long(-1)
+	tests := []struct {
+		want string
+		node ast.Node
+	}{
+		{"!(!(!(!(!context))))", ast.Not(ast.Not(ast.Not(ast.Not(ast.Not(x)))))},
+		{"-(-(-(-(-context))))", ast.Negate(ast.Negate(ast.Negate(ast.Negate(ast.Negate(x)))))},
+		{"!(-context)", ast.Not(ast.Negate(x))},
+		{"-(!context)", ast.Negate(ast.Not(x))},
+		{"!(-1)", ast.Not(minusOne)},
+		{"-(1)", ast.Negate(one)},
+		{"!context.foo", ast.Not(x.Access("foo"))},
+		{"-context.foo", ast.Negate(x.Access("foo"))},
+		{"(-1).foo", minusOne.Access("foo")},
+		{`(-1)["a b"]`, minusOne.Access("a b")},
+		{"(-1).isIpv4()", ast.NewMethodCall(minusOne, "isIpv4")},
+		{"(-1).contains(context)", minusOne.Contains(x)},
+		{"(-1).containsAll(context)", minusOne.ContainsAll(x)},
+		{"(-1).containsAny(context)", minusOne.ContainsAny(x)},
+		{"(-1).isEmpty()", minusOne.IsEmpty()},
+		{"(-1).getTag(context)", minusOne.GetTag(x)},
+		{"(-1).hasTag(context)", minusOne.HasTag(x)},
+		{"(1).foo", one.Access("foo")},
+		{"-(1).foo", ast.Negate(one.Access("foo"))},
+		{"-(-1).foo", ast.Negate(minusOne.Access("foo"))},
+	}
+	for _, tt := range tests {
+		t.Run(tt.want, func(t *testing.T) {
+			t.Parallel()
+			testutil.Equals(t, parser.MarshalExpr(tt.node.AsIsNode()), tt.want)
+
+			want := ast.Permit().When(tt.node)
+			var policy parser.Policy
+			testutil.OK(t, policy.UnmarshalCedar([]byte("permit (principal, action, resource) when { "+tt.want+" };")))
+			policy.Position = ast.Position{}
+			testutil.Equals(t, &policy, (*parser.Policy)(want))
 		})
 	}
 }

@@ -159,30 +159,35 @@ func marshalChildNode(thisNodePrecedence nodePrecedenceLevel, childAstNode ast.I
 	}
 }
 
-func (n NodeTypeNot) marshalCedar(buf *bytes.Buffer) {
-	buf.WriteRune('!')
-	marshalChildNode(n.precedenceLevel(), n.NodeTypeNot.Arg, buf)
-}
-
-func (n NodeTypeNegate) marshalCedar(buf *bytes.Buffer) {
-	// the writer parenthesizes negations of anything that is written starting
-	// with a digit because otherwise the parser folds the negation into the long
-	// literal, and we lose a negation at each round-trip.
-	// this is all done to match rust's behavior
-	buf.WriteRune('-')
-	if v, ok := n.NodeTypeNegate.Arg.(ast.NodeValue); ok {
-		if _, ok := v.Value.(types.Long); ok {
+// marshalOperandNode writes the operand of a unary operator or the receiver of a
+// member access. Rust Cedar doesn't accept `!` mixed with `-`, nor more than four
+// of either in a row, so a unary operation is parenthesized. So is a number:
+// this parser reads a `-` directly before a digit as part of the number, while
+// in Rust Cedar it applies to the whole of `1.foo`.
+func marshalOperandNode(childAstNode ast.IsNode, buf *bytes.Buffer) {
+	if v, ok := childAstNode.(ast.NodeValue); ok {
+		if l, ok := v.Value.(types.Long); ok {
 			buf.WriteRune('(')
-			NodeValue{v, primaryPrecedenceNode{}}.marshalCedar(buf)
+			buf.Write(l.MarshalCedar())
 			buf.WriteRune(')')
 			return
 		}
 	}
-	marshalChildNode(n.precedenceLevel(), n.NodeTypeNegate.Arg, buf)
+	marshalChildNode(accessPrecedence, childAstNode, buf)
+}
+
+func (n NodeTypeNot) marshalCedar(buf *bytes.Buffer) {
+	buf.WriteRune('!')
+	marshalOperandNode(n.NodeTypeNot.Arg, buf)
+}
+
+func (n NodeTypeNegate) marshalCedar(buf *bytes.Buffer) {
+	buf.WriteRune('-')
+	marshalOperandNode(n.NodeTypeNegate.Arg, buf)
 }
 
 func (n NodeTypeAccess) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Arg, buf)
+	marshalOperandNode(n.Arg, buf)
 
 	if scanner.IsIdent(string(n.Value)) {
 		buf.WriteRune('.')
@@ -198,7 +203,7 @@ func (n NodeTypeExtensionCall) marshalCedar(buf *bytes.Buffer) {
 	var args []ast.IsNode
 	info := extensions.ExtMap[n.Name]
 	if info.IsMethod {
-		marshalChildNode(n.precedenceLevel(), n.Args[0], buf)
+		marshalOperandNode(n.Args[0], buf)
 		buf.WriteRune('.')
 		args = n.Args[1:]
 	} else {
@@ -216,40 +221,40 @@ func (n NodeTypeExtensionCall) marshalCedar(buf *bytes.Buffer) {
 }
 
 func (n NodeTypeContains) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Left, buf)
+	marshalOperandNode(n.Left, buf)
 	buf.WriteString(".contains(")
 	marshalChildNode(n.precedenceLevel(), n.Right, buf)
 	buf.WriteRune(')')
 }
 
 func (n NodeTypeContainsAll) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Left, buf)
+	marshalOperandNode(n.Left, buf)
 	buf.WriteString(".containsAll(")
 	marshalChildNode(n.precedenceLevel(), n.Right, buf)
 	buf.WriteRune(')')
 }
 
 func (n NodeTypeContainsAny) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Left, buf)
+	marshalOperandNode(n.Left, buf)
 	buf.WriteString(".containsAny(")
 	marshalChildNode(n.precedenceLevel(), n.Right, buf)
 	buf.WriteRune(')')
 }
 
 func (n NodeTypeIsEmpty) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Arg, buf)
+	marshalOperandNode(n.Arg, buf)
 	buf.WriteString(".isEmpty()")
 }
 
 func (n NodeTypeGetTag) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Left, buf)
+	marshalOperandNode(n.Left, buf)
 	buf.WriteString(".getTag(")
 	marshalChildNode(n.precedenceLevel(), n.Right, buf)
 	buf.WriteRune(')')
 }
 
 func (n NodeTypeHasTag) marshalCedar(buf *bytes.Buffer) {
-	marshalChildNode(n.precedenceLevel(), n.Left, buf)
+	marshalOperandNode(n.Left, buf)
 	buf.WriteString(".hasTag(")
 	marshalChildNode(n.precedenceLevel(), n.Right, buf)
 	buf.WriteRune(')')
