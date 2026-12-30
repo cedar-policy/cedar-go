@@ -1,0 +1,24 @@
+entity Staff {
+    primary: Action,
+    grants: Set<Action>,
+} tags Action;
+entity Doc;
+
+action "read" appliesTo {
+    principal: Staff,
+    resource: Doc,
+    context: {
+        via: Action,
+    },
+};
+
+namespace NS {
+    entity Member {
+        op: NS::Action,
+    };
+
+    action "view" appliesTo {
+        principal: Member,
+        resource: Doc,
+    };
+}

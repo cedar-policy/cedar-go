@@ -1,0 +1,54 @@
+{
+  "policyValidation": {
+    "strict": true,
+    "permissive": true,
+    "perPolicy": {
+      "policy0": {
+        "strict": true,
+        "permissive": true
+      }
+    }
+  },
+  "entityValidation": {
+    "perEntity": {
+      "Doc::d1": {},
+      "NS::Member::attribute": {
+        "errors": [
+          "entity does not conform to the schema: found action entity `NS::Action::\"drop\"`, but it was not declared as an action in the schema"
+        ]
+      },
+      "NS::Member::valid": {},
+      "Staff::attribute": {
+        "errors": [
+          "entity does not conform to the schema: found action entity `Action::\"delete\"`, but it was not declared as an action in the schema"
+        ]
+      },
+      "Staff::set": {
+        "errors": [
+          "entity does not conform to the schema: found action entity `Action::\"delete\"`, but it was not declared as an action in the schema"
+        ]
+      },
+      "Staff::tag": {
+        "errors": [
+          "entity does not conform to the schema: found action entity `Action::\"delete\"`, but it was not declared as an action in the schema"
+        ]
+      },
+      "Staff::valid": {}
+    }
+  },
+  "requestValidation": [
+    {
+      "description": "declared action in context",
+      "strict": true,
+      "permissive": true
+    },
+    {
+      "description": "undeclared action in context",
+      "strict": false,
+      "permissive": false,
+      "errors": [
+        "request's action `Action::\"delete\"` is not declared in the schema"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+    "schema": "testdata/action_value_undeclared.cedarschema",
+    "policies": "testdata/action_value_undeclared.cedar",
+    "shouldValidate": true,
+    "entities": "testdata/action_value_undeclared.entities.json",
+    "requests": [
+        {
+            "description": "declared action in context",
+            "principal": {
+                "type": "Staff",
+                "id": "valid"
+            },
+            "action": {
+                "type": "Action",
+                "id": "read"
+            },
+            "resource": {
+                "type": "Doc",
+                "id": "d1"
+            },
+            "context": {
+                "via": {
+                    "__entity": {
+                        "type": "Action",
+                        "id": "read"
+                    }
+                }
+            },
+            "validateRequest": true
+        },
+        {
+            "description": "undeclared action in context",
+            "principal": {
+                "type": "Staff",
+                "id": "valid"
+            },
+            "action": {
+                "type": "Action",
+                "id": "read"
+            },
+            "resource": {
+                "type": "Doc",
+                "id": "d1"
+            },
+            "context": {
+                "via": {
+                    "__entity": {
+                        "type": "Action",
+                        "id": "delete"
+                    }
+                }
+            },
+            "validateRequest": true
+        }
+    ]
+}
