@@ -38,7 +38,9 @@ func (v *Validator) checkValue(val types.Value, expected resolved.IsType) error 
 		if uid.Type != types.EntityType(expected) {
 			return fmt.Errorf("expected entity type %q, got %q", expected, uid.Type)
 		}
-		return v.checkEnumEntity(uid)
+		if enum, ok := v.schema.Enums[uid.Type]; ok {
+			return enum.Validate(uid)
+		}
 	case resolved.SetType:
 		set, ok := val.(types.Set)
 		if !ok {

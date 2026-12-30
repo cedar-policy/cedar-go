@@ -51,8 +51,12 @@ func (v *Validator) Policy(policyID string, policy *ast.Policy) error {
 	// Like Rust, check enum entity IDs in the scope separately so that an
 	// undeclared ID does not change the entity types the scope constrains to.
 	for _, scope := range []ast.IsScopeNode{policy.Principal, policy.Resource} {
-		if uid, ok := scopeEntity(scope); ok {
-			if err := v.checkEnumEntity(uid); err != nil {
+		uid, ok := scopeEntity(scope)
+		if !ok {
+			continue
+		}
+		if enum, ok := v.schema.Enums[uid.Type]; ok {
+			if err := enum.Validate(uid); err != nil {
 				errs = append(errs, err)
 			}
 		}
@@ -93,7 +97,7 @@ func (v *Validator) Policy(policyID string, policy *ast.Policy) error {
 	var result []error
 	for _, e := range errs {
 		var tie *typeIncompatError
-		var iee *invalidEnumEntityError
+		var iee *resolved.InvalidEnumEntityError
 		if errors.As(e, &tie) || policyID == "" {
 			result = append(result, e)
 		} else if errors.As(e, &iee) {

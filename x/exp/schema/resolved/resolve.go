@@ -4,8 +4,10 @@ package resolved
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
+	"github.com/cedar-policy/cedar-go/internal/rust"
 	"github.com/cedar-policy/cedar-go/types"
 	"github.com/cedar-policy/cedar-go/x/exp/schema/ast"
 )
@@ -38,6 +40,25 @@ type Enum struct {
 	Name        types.EntityType
 	Annotations Annotations
 	Values      []types.EntityUID
+}
+
+// Validate returns an [InvalidEnumEntityError] if uid isn't one of the enum's
+// declared values.
+func (e Enum) Validate(uid types.EntityUID) error {
+	if !slices.Contains(e.Values, uid) {
+		return &InvalidEnumEntityError{UID: uid}
+	}
+	return nil
+}
+
+// InvalidEnumEntityError reports an entity UID whose type is an enumerated
+// entity type but whose ID is not one of the declared values.
+type InvalidEnumEntityError struct {
+	UID types.EntityUID
+}
+
+func (e *InvalidEnumEntityError) Error() string {
+	return fmt.Sprintf("entity `%s` is of an enumerated entity type, but `\"%s\"` is not declared as a valid eid", e.UID, rust.EscapeString(string(e.UID.ID)))
 }
 
 // AppliesTo defines the resolved principal, resource, and context types for an action.
