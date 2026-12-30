@@ -1,6 +1,7 @@
 package resolved_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/cedar-policy/cedar-go/internal/testutil"
@@ -395,6 +396,21 @@ func TestResolveEnum(t *testing.T) {
 		types.NewEntityUID("Status", "active"),
 		types.NewEntityUID("Status", "inactive"),
 	})
+}
+
+func TestEnumValidate(t *testing.T) {
+	enum := resolved.Enum{
+		Name:   "Status",
+		Values: []types.EntityUID{types.NewEntityUID("Status", "active")},
+	}
+	testutil.OK(t, enum.Validate(types.NewEntityUID("Status", "active")))
+
+	uid := types.NewEntityUID("Status", "o'k")
+	err := enum.Validate(uid)
+	var invalid *resolved.InvalidEnumEntityError
+	testutil.FatalIf(t, !errors.As(err, &invalid), "expected InvalidEnumEntityError, got %v", err)
+	testutil.Equals(t, invalid.UID, uid)
+	testutil.Equals(t, err.Error(), "entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid")
 }
 
 func TestResolveEnumAsEntityType(t *testing.T) {

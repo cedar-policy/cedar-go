@@ -26,8 +26,8 @@ func (v *Validator) Entity(entity types.Entity) error {
 	// Enum entities are accepted if the ID is one of the declared values.
 	// Unlike Rust, attributes, parents and tags on an enum entity are not
 	// rejected here.
-	if _, ok := v.schema.Enums[et]; ok {
-		return v.checkEnumEntity(entity.UID)
+	if enum, ok := v.schema.Enums[et]; ok {
+		return enum.Validate(entity.UID)
 	}
 
 	return newDeserError(fmt.Sprintf("entity type %q not found in schema", et))
@@ -102,8 +102,10 @@ func (v *Validator) validateEntity(entity types.Entity, schemaEntity resolved.En
 		if !slices.Contains(schemaEntity.ParentTypes, parent.Type) {
 			return fmt.Errorf("invalid parent type %q for entity type %q", parent.Type, entity.UID.Type)
 		}
-		if err := v.checkEnumEntity(parent); err != nil {
-			return err
+		if enum, ok := v.schema.Enums[parent.Type]; ok {
+			if err := enum.Validate(parent); err != nil {
+				return err
+			}
 		}
 	}
 

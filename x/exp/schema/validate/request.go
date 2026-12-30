@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/cedar-policy/cedar-go/types"
+	"github.com/cedar-policy/cedar-go/x/exp/schema/resolved"
 )
 
 // Request validates a request against the schema.
@@ -35,7 +36,7 @@ func (v *Validator) Request(req types.Request) error {
 
 	// Validate context
 	if err := v.checkRecord(req.Context, action.AppliesTo.Context); err != nil {
-		var iee *invalidEnumEntityError
+		var iee *resolved.InvalidEnumEntityError
 		if errors.As(err, &iee) {
 			return iee
 		}
@@ -46,8 +47,11 @@ func (v *Validator) Request(req types.Request) error {
 }
 
 func (v *Validator) validateRequestEntityType(uid types.EntityUID, role string) error {
-	if v.isKnownEntityType(uid.Type) {
-		return v.checkEnumEntity(uid)
+	if enum, ok := v.schema.Enums[uid.Type]; ok {
+		return enum.Validate(uid)
+	}
+	if _, ok := v.schema.Entities[uid.Type]; ok {
+		return nil
 	}
 	return fmt.Errorf("%s type `%s` is not declared in the schema", role, uid.Type)
 }
