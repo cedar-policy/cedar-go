@@ -6,13 +6,27 @@
       "for policy `policy1`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
       "for policy `policy2`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
       "for policy `policy3`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
-      "for policy `policy4`: entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid"
+      "for policy `policy4`: entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid",
+      "for policy `policy5`, unable to find an applicable action given the policy scope constraints",
+      "for policy `policy5`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy7`, attribute `missing` on entity type `Status` not found",
+      "for policy `policy7`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy8`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
     ],
     "permissiveErrors": [
       "for policy `policy1`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
       "for policy `policy2`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
       "for policy `policy3`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
-      "for policy `policy4`: entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid"
+      "for policy `policy4`: entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid",
+      "for policy `policy5`, unable to find an applicable action given the policy scope constraints",
+      "for policy `policy5`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy7`, attribute `missing` on entity type `Status` not found",
+      "for policy `policy7`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+      "for policy `policy8`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
     ],
     "perPolicy": {
       "policy0": {
@@ -57,6 +71,52 @@
         ],
         "permissiveErrors": [
           "for policy `policy4`: entity `Status::\"o\\'k\"` is of an enumerated entity type, but `\"o\\'k\"` is not declared as a valid eid"
+        ]
+      },
+      "policy5": {
+        "strict": false,
+        "permissive": false,
+        "strictErrors": [
+          "for policy `policy5`, unable to find an applicable action given the policy scope constraints",
+          "for policy `policy5`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ],
+        "permissiveErrors": [
+          "for policy `policy5`, unable to find an applicable action given the policy scope constraints",
+          "for policy `policy5`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ]
+      },
+      "policy6": {
+        "strict": false,
+        "permissive": false,
+        "strictErrors": [
+          "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+          "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ],
+        "permissiveErrors": [
+          "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid",
+          "for policy `policy6`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ]
+      },
+      "policy7": {
+        "strict": false,
+        "permissive": false,
+        "strictErrors": [
+          "for policy `policy7`, attribute `missing` on entity type `Status` not found",
+          "for policy `policy7`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ],
+        "permissiveErrors": [
+          "for policy `policy7`, attribute `missing` on entity type `Status` not found",
+          "for policy `policy7`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ]
+      },
+      "policy8": {
+        "strict": false,
+        "permissive": false,
+        "strictErrors": [
+          "for policy `policy8`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
+        ],
+        "permissiveErrors": [
+          "for policy `policy8`: entity `Status::\"bogus\"` is of an enumerated entity type, but `\"bogus\"` is not declared as a valid eid"
         ]
       }
     }
