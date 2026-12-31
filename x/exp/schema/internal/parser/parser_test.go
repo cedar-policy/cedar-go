@@ -392,7 +392,7 @@ all";`
 		},
 	})
 
-	reparsed, err := parser.ParseSchema("", parser.MarshalSchema(schema))
+	reparsed, err := parser.ParseSchema("", testutil.Must(parser.MarshalSchema(schema)))
 	testutil.OK(t, err)
 	testutil.Equals(t, reparsed, schema)
 }
@@ -531,18 +531,18 @@ func TestMarshalRoundTrip(t *testing.T) {
 	schema, err := parser.ParseSchema("", []byte(src))
 	testutil.OK(t, err)
 
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 
-	out2 := parser.MarshalSchema(schema2)
+	out2 := testutil.Must(parser.MarshalSchema(schema2))
 	testutil.Equals(t, string(out), string(out2))
 }
 
 func TestMarshalEmpty(t *testing.T) {
 	schema := &ast.Schema{}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	testutil.Equals(t, string(out), "")
 }
 
@@ -552,7 +552,7 @@ func TestMarshalBareEntities(t *testing.T) {
 			"User": ast.Entity{},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, len(schema2.Entities), 1)
@@ -566,7 +566,7 @@ func TestMarshalEnumEntity(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, schema2.Enums["Status"].Values, []types.String{"active", "inactive"})
@@ -582,7 +582,7 @@ func TestMarshalActionParentRef(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, schema2.Actions["view"].Parents[0], ast.NewParentRef("NS::Action", "readOnly"))
@@ -594,7 +594,7 @@ func TestMarshalStringActionName(t *testing.T) {
 			"view photo": ast.Action{},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Actions["view photo"]
@@ -611,7 +611,7 @@ func TestMarshalAnnotations(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, schema2.Entities["User"].Annotations["doc"], types.String("user entity"))
@@ -636,7 +636,7 @@ func TestMarshalAllTypes(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	_, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 }
@@ -649,7 +649,7 @@ func TestMarshalMultipleEntityTypeRefs(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, len(schema2.Entities["User"].ParentTypes), 2)
@@ -666,7 +666,7 @@ func TestMarshalMultipleActionParents(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, len(schema2.Actions["view"].Parents), 2)
@@ -682,7 +682,7 @@ func TestMarshalQuotedAttrName(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Entities["User"].Shape["has space"]
@@ -699,7 +699,7 @@ func TestMarshalReservedKeywordAttrName(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	// Verify the marshaled output quotes the reserved keyword
 	testutil.Equals(t, strings.Contains(string(out), `"true"`), true)
 	// Verify it round-trips
@@ -715,7 +715,7 @@ func TestMarshalReservedKeywordActionName(t *testing.T) {
 			"true": ast.Action{},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	// Verify the marshaled output quotes the reserved keyword
 	testutil.Equals(t, strings.Contains(string(out), `"true"`), true)
 	// Verify it round-trips
@@ -735,7 +735,7 @@ func TestMarshalAnnotationNoValue(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Entities["User"].Annotations["deprecated"]
@@ -752,7 +752,7 @@ func TestMarshalNamespace(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Namespaces["Foo"].Entities["Bar"]
@@ -772,7 +772,7 @@ func TestMarshalNamespaceWithAnnotations(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, schema2.Namespaces["Foo"].Annotations["doc"], types.String("foo ns"))
@@ -788,7 +788,7 @@ func TestMarshalActionBareParent(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, schema2.Actions["view"].Parents[0], ast.ParentRefFromID("readOnly"))
@@ -807,7 +807,7 @@ func TestMarshalPrimitiveTypes(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	testutil.Equals(t, len(schema2.Entities["User"].Shape), 4)
@@ -817,7 +817,7 @@ func TestMarshalEmptyNamespaceMap(t *testing.T) {
 	schema := &ast.Schema{
 		Namespaces: ast.Namespaces{},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	testutil.Equals(t, string(out), "")
 }
 
@@ -825,7 +825,7 @@ func TestMarshalEmptyCommonTypes(t *testing.T) {
 	schema := &ast.Schema{
 		CommonTypes: ast.CommonTypes{},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	testutil.Equals(t, string(out), "")
 }
 
@@ -841,7 +841,7 @@ func TestMarshalNamespaceCommonTypes(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Namespaces["NS"].CommonTypes["Ctx"]
@@ -861,7 +861,7 @@ func TestMarshalBareAndNamespaced(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	schema2, err := parser.ParseSchema("", out)
 	testutil.OK(t, err)
 	_, ok := schema2.Entities["Global"]
@@ -886,7 +886,7 @@ func TestMarshalMultipleDecls(t *testing.T) {
 			},
 		},
 	}
-	result := parser.MarshalSchema(s)
+	result := testutil.Must(parser.MarshalSchema(s))
 	testutil.Equals(t, len(result) > 0, true)
 	_, err := parser.ParseSchema("", result)
 	testutil.OK(t, err)
@@ -906,9 +906,26 @@ func TestMarshalNamespaceQualifiedKeyRoundTripBreaks(t *testing.T) {
 			},
 		},
 	}
-	out := parser.MarshalSchema(schema)
+	out := testutil.Must(parser.MarshalSchema(schema))
 	_, err := parser.ParseSchema("", out)
 	testutil.Error(t, err)
+}
+
+func TestMarshalEntityShapeTypeError(t *testing.T) {
+	entities := ast.Entities{"User": ast.Entity{ShapeType: ast.TypeRef("UserShape")}}
+	tests := []struct {
+		name   string
+		schema *ast.Schema
+	}{
+		{"bare", &ast.Schema{Entities: entities}},
+		{"namespaced", &ast.Schema{Namespaces: ast.Namespaces{"NS": ast.Namespace{Entities: entities}}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := parser.MarshalSchema(tt.schema)
+			testutil.Error(t, err)
+		})
+	}
 }
 
 func TestParseSchemaErrors(t *testing.T) {

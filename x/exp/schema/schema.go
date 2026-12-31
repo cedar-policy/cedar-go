@@ -45,7 +45,7 @@ func (s *Schema) UnmarshalJSON(b []byte) error {
 
 // MarshalCedar encodes the Schema in the human-readable format.
 func (s *Schema) MarshalCedar() ([]byte, error) {
-	return parser.MarshalSchema(s.astOrEmpty()), nil
+	return parser.MarshalSchema(s.astOrEmpty())
 }
 
 // UnmarshalCedar parses a Schema in the human-readable format.
