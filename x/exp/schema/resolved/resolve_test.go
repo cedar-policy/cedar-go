@@ -719,18 +719,16 @@ func TestResolveEntityTagsUndefined(t *testing.T) {
 	testutil.Error(t, err)
 }
 
-func TestResolveEntityShapeAttrUndefined(t *testing.T) {
-	s := &ast.Schema{
-		Entities: ast.Entities{
-			"User": ast.Entity{
-				Shape: ast.RecordType{
-					"x": ast.Attribute{Type: ast.Set(ast.TypeRef("NonExistent"))},
-				},
-			},
-		},
+func TestResolveEntityShapeUndefined(t *testing.T) {
+	for _, entity := range []ast.Entity{
+		{Shape: ast.RecordType{"x": ast.Attribute{Type: ast.Set(ast.TypeRef("NonExistent"))}}},
+		{ShapeType: ast.TypeRef("NonExistent")},
+	} {
+		_, err := resolved.Resolve(&ast.Schema{
+			Entities: ast.Entities{"User": entity},
+		})
+		testutil.Error(t, err)
 	}
-	_, err := resolved.Resolve(s)
-	testutil.Error(t, err)
 }
 
 func TestResolveNamespaceOutput(t *testing.T) {
