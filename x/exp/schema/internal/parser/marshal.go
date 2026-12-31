@@ -13,11 +13,13 @@ import (
 )
 
 // MarshalSchema formats an AST schema as Cedar text.
-func MarshalSchema(schema *ast.Schema) []byte {
+func MarshalSchema(schema *ast.Schema) ([]byte, error) {
 	var buf bytes.Buffer
 	m := marshaler{w: &buf}
-	m.marshalSchema(schema)
-	return buf.Bytes()
+	if err := m.marshalSchema(schema); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
 type marshaler struct {
@@ -31,11 +33,13 @@ func (m *marshaler) writeIndent() {
 	}
 }
 
-func (m *marshaler) marshalSchema(schema *ast.Schema) {
+func (m *marshaler) marshalSchema(schema *ast.Schema) error {
 	first := true
 
 	// Marshal bare declarations
-	m.marshalDecls(&first, schema.Entities, schema.Enums, schema.Actions, schema.CommonTypes)
+	if err := m.marshalDecls(&first, schema.Entities, schema.Enums, schema.Actions, schema.CommonTypes); err != nil {
+		return err
+	}
 
 	// Marshal namespaces in sorted order
 	nsNames := slices.Sorted(maps.Keys(schema.Namespaces))
@@ -50,14 +54,17 @@ func (m *marshaler) marshalSchema(schema *ast.Schema) {
 		fmt.Fprintf(m.w, "namespace %s {\n", name)
 		m.indent++
 		innerFirst := true
-		m.marshalDecls(&innerFirst, ns.Entities, ns.Enums, ns.Actions, ns.CommonTypes)
+		if err := m.marshalDecls(&innerFirst, ns.Entities, ns.Enums, ns.Actions, ns.CommonTypes); err != nil {
+			return fmt.Errorf("namespace %q: %w", name, err)
+		}
 		m.indent--
 		m.writeIndent()
 		m.w.WriteString("}\n")
 	}
+	return nil
 }
 
-func (m *marshaler) marshalDecls(first *bool, entities ast.Entities, enums ast.Enums, actions ast.Actions, commonTypes ast.CommonTypes) {
+func (m *marshaler) marshalDecls(first *bool, entities ast.Entities, enums ast.Enums, actions ast.Actions, commonTypes ast.CommonTypes) error {
 	// Type declarations
 	typeNames := slices.Sorted(maps.Keys(commonTypes))
 	for _, name := range typeNames {
@@ -77,6 +84,9 @@ func (m *marshaler) marshalDecls(first *bool, entities ast.Entities, enums ast.E
 	entityNames := slices.Sorted(maps.Keys(entities))
 	for _, name := range entityNames {
 		entity := entities[name]
+		if entity.ShapeType != nil {
+			return fmt.Errorf("entity %q shape: only inline records can be represented in the Cedar schema format", name)
+		}
 		if !*first {
 			m.w.WriteByte('\n')
 		}
@@ -140,6 +150,7 @@ func (m *marshaler) marshalDecls(first *bool, entities ast.Entities, enums ast.E
 		}
 		m.w.WriteString(";\n")
 	}
+	return nil
 }
 
 func (m *marshaler) marshalAnnotations(annotations ast.Annotations) {
