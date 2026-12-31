@@ -35,16 +35,15 @@ func TestMarshalNamespaceCommonTypeError(t *testing.T) {
 }
 
 func TestMarshalNamespaceEntityShapeError(t *testing.T) {
-	_, err := marshalNamespace("", ast.Namespace{
-		Entities: ast.Entities{
-			"Foo": ast.Entity{
-				Shape: ast.RecordType{
-					"bad": ast.Attribute{Type: nil},
-				},
-			},
-		},
-	})
-	testutil.Error(t, err)
+	for _, entity := range []ast.Entity{
+		{Shape: ast.RecordType{"bad": ast.Attribute{Type: nil}}},
+		{ShapeType: ast.SetType{Element: nil}},
+	} {
+		_, err := marshalNamespace("", ast.Namespace{
+			Entities: ast.Entities{"Foo": entity},
+		})
+		testutil.Error(t, err)
+	}
 }
 
 func TestMarshalNamespaceEntityTagsError(t *testing.T) {
